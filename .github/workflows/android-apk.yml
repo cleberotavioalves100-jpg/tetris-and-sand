@@ -1,0 +1,28 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Build debug APK with Godot
+        run: |
+          mkdir -p build
+          docker run --rm \
+            -v "$PWD:/project" \
+            -w /project \
+            barichello/godot-ci:4.3.0 \
+            godot --headless --path . --export-debug "Android" build/TetrisAndSand-debug.apk
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tetris-and-Sand-Android-debug
+          path: build/TetrisAndSand-debug.apk
+          if-no-files-found: error
+          retention-days: 14
