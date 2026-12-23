@@ -11,14 +11,16 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Build debug APK with Godot
+      - name: Build debug APK with Godot 4.3
         run: |
           mkdir -p build
           docker run --rm \
             -v "$PWD:/project" \
             -w /project \
-            barichello/godot-ci:4.3.0 \
+            barichello/godot-ci:4.3 \
             godot --headless --path . --export-debug "Android" build/TetrisAndSand-debug.apk
+      - name: Verify APK exists
+        run: test -s build/TetrisAndSand-debug.apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
